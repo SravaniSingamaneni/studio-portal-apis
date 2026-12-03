@@ -1,0 +1,6 @@
+@studio_portal_apis_HostAddress = http://localhost:5209
+
+GET {{studio_portal_apis_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
