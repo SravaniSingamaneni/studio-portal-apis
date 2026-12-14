@@ -1,0 +1,149 @@
+﻿trigger:
+  branches:
+    include:
+      - master
+
+pr:
+  branches:
+    include:
+      - master
+
+pool:
+  vmImage: 'ubuntu-24.04'
+
+variables:
+  DOTNET_VERSION: '8.0.x'
+  IMAGE_NAME: 'aadvi-studio-api'
+  BUILD_CONFIGURATION: 'Release'
+
+stages:
+
+# ===========================================
+# CI - Build and Validation
+# ===========================================
+
+- stage: Build_Validation
+  displayName: 'CI - Build and Validation'
+
+  jobs:
+
+  - job: BuildAndValidate
+    displayName: 'Build Validation'
+
+    steps:
+
+    - task: UseDotNet@2
+      displayName: 'Use .NET SDK'
+      inputs:
+        packageType: 'sdk'
+        version: '$(DOTNET_VERSION)'
+
+    - script: |
+        dotnet restore
+      displayName: 'Restore Dependencies'
+
+    - script: |
+        dotnet build --configuration $(BUILD_CONFIGURATION) --no-restore
+      displayName: 'Build API'
+
+    # Turn this on when you add a test project
+    # - script: |
+    #     dotnet test --configuration $(BUILD_CONFIGURATION) --no-build
+    #   displayName: 'Run Unit Tests'
+
+    - script: |
+        dotnet publish --configuration $(BUILD_CONFIGURATION) --no-build --output $(Build.ArtifactStagingDirectory)/api
+      displayName: 'Publish API'
+
+    - task: Docker@2
+      displayName: 'Build Docker Image'
+      inputs:
+        command: build
+        Dockerfile: 'Dockerfile'
+        repository: $(IMAGE_NAME)
+        tags: |
+          $(Build.BuildId)
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)/api'
+        ArtifactName: 'aadvi-studio-api'
+      displayName: 'Publish Build Artifacts'
+
+# ===========================================
+# DEV DEPLOYMENT
+# ===========================================
+
+- stage: DEV
+  displayName: 'CD - Deploy To DEV'
+
+  dependsOn: Build_Validation
+
+  jobs:
+
+  - deployment: DeployToDev
+
+    environment: 'dev'
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+
+          - download: current
+
+          - script: |
+              echo Deploying API to DEV
+            displayName: 'Deploy DEV'
+
+# ===========================================
+# QA DEPLOYMENT
+# ===========================================
+
+- stage: QA
+  displayName: 'CD - Deploy To QA'
+
+  dependsOn: DEV
+
+  jobs:
+
+  - deployment: DeployToQA
+
+    environment: 'qa'
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+
+          - download: current
+
+          - script: |
+              echo Deploying API to QA
+            displayName: 'Deploy QA'
+
+# ===========================================
+# SIT / STAGING DEPLOYMENT
+# ===========================================
+
+- stage: STAGING
+  displayName: 'CD - Deploy To SIT/Staging'
+
+  dependsOn: QA
+
+  jobs:
+
+  - deployment: DeployToStaging
+
+    environment: 'staging'
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+
+          - download: current
+
+          - script: |
+              echo Deploying API to SIT/Staging
+            displayName: 'Deploy SIT/Staging'
