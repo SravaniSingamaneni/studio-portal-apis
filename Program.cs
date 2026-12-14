@@ -83,7 +83,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Name = "Authorization",
+        Name = "Authorization", 
         Type=SecuritySchemeType.Http,
         Scheme="bearer",
         BearerFormat="JWT",
