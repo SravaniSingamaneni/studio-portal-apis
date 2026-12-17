@@ -1,10 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>studio_portal_apis</RootNamespace>
+    <UserSecretsId>d2603f38-0cfe-4f29-a221-be1cf1f3952a</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
