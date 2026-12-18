@@ -16,7 +16,7 @@ namespace studio_portal_apis.Services
             _jwtSettings = jwtSettings;
         }
 
-        public string GenerateToken(User user)
+        public string GenerateToken(UsersEntity user)
         {
             var claims = new[]
             {
