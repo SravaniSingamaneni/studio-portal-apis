@@ -70,7 +70,11 @@ namespace studio_portal_apis.Controllers
                 return Conflict("User already exists");
             }
 
-            return Ok("User Registered");
+            return Ok(new
+            {
+                success = true,
+                message = "User registered successfully."
+            });
         }
 
         // --------- User Login ----------------
